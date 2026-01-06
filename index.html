@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Amazon Order System - System Design</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .nav {
+            background: #f8f9fa;
+            padding: 20px 40px;
+            border-bottom: 2px solid #e9ecef;
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .nav a {
+            color: #667eea;
+            text-decoration: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+
+        .nav a:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .section {
+            margin-bottom: 50px;
+        }
+
+        .section h2 {
+            color: #667eea;
+            font-size: 2em;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #667eea;
+        }
+
+        .section h3 {
+            color: #764ba2;
+            font-size: 1.5em;
+            margin-top: 30px;
+            margin-bottom: 15px;
+        }
+
+        .architecture-diagram {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 8px;
+            margin: 20px 0;
+            overflow-x: auto;
+        }
+
+        .diagram {
+            font-family: 'Courier New', monospace;
+            white-space: pre;
+            font-size: 12px;
+            line-height: 1.4;
+            color: #333;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .metric-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .metric-card h4 {
+            font-size: 0.9em;
+            opacity: 0.9;
+            margin-bottom: 10px;
+        }
+
+        .metric-card .value {
+            font-size: 2em;
+            font-weight: bold;
+        }
+
+        .tech-stack {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .tech-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 6px;
+            border-left: 4px solid #667eea;
+        }
+
+        .tech-item strong {
+            color: #667eea;
+        }
+
+        ul, ol {
+            margin-left: 30px;
+            margin-top: 10px;
+        }
+
+        li {
+            margin-bottom: 8px;
+        }
+
+        code {
+            background: #f4f4f4;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+        }
+
+        .file-link {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 6px;
+            text-decoration: none;
+            margin: 10px 10px 10px 0;
+            transition: all 0.3s;
+        }
+
+        .file-link:hover {
+            background: #764ba2;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        .highlight-box {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background: #667eea;
+            color: white;
+        }
+
+        tr:hover {
+            background: #f8f9fa;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🛒 Amazon Order System</h1>
+            <p>Comprehensive System Design Documentation</p>
+        </header>
+
+        <nav class="nav">
+            <a href="#overview">Overview</a>
+            <a href="#architecture">Architecture</a>
+            <a href="#components">Components</a>
+            <a href="#scale">Scale & Performance</a>
+            <a href="#tech">Technology Stack</a>
+            <a href="#docs">Documentation</a>
+        </nav>
+
+        <div class="content">
+            <section id="overview" class="section">
+                <h2>📋 System Overview</h2>
+                <p>The Amazon Order System is designed to handle the complete order lifecycle from cart creation to delivery, supporting millions of orders per day with high availability and low latency.</p>
+                
+                <div class="metrics-grid">
+                    <div class="metric-card">
+                        <h4>Daily Orders</h4>
+                        <div class="value">10M+</div>
+                    </div>
+                    <div class="metric-card">
+                        <h4>Peak Orders</h4>
+                        <div class="value">50K/min</div>
+                    </div>
+                    <div class="metric-card">
+                        <h4>Uptime</h4>
+                        <div class="value">99.99%</div>
+                    </div>
+                    <div class="metric-card">
+                        <h4>Response Time</h4>
+                        <div class="value">&lt;200ms</div>
+                    </div>
+                </div>
+
+                <h3>Key Features</h3>
+                <ul>
+                    <li><strong>Order Management:</strong> Create, view, update, and cancel orders</li>
+                    <li><strong>Inventory Management:</strong> Real-time inventory checks and reservations</li>
+                    <li><strong>Payment Processing:</strong> Multiple payment methods with secure processing</li>
+                    <li><strong>Shipping & Fulfillment:</strong> Carrier integration and delivery tracking</li>
+                    <li><strong>Notifications:</strong> Real-time order updates via email and SMS</li>
+                </ul>
+            </section>
+
+            <section id="architecture" class="section">
+                <h2>🏗️ System Architecture</h2>
+                
+                <h3>High-Level Architecture</h3>
+                <div class="architecture-diagram">
+                    <div class="diagram">┌─────────────────────────────────────────────────────────────┐
+│                        Load Balancer                         │
+│                    (Global Traffic Manager)                  │
+└─────────────────────────────────────────────────────────────┘
+                              │
+                              ▼
+        ┌──────────────────────────────────────┐
+        │         API Gateway                  │
+        │    (Rate Limiting, Auth, Routing)    │
+        └──────────────────────────────────────┘
+                              │
+        ┌─────────────────────┼─────────────────────┐
+        │                     │                     │
+        ▼                     ▼                     ▼
+┌──────────────┐    ┌──────────────┐    ┌──────────────┐
+│ Order Service│    │Inventory Svc  │    │Payment Svc   │
+│              │    │              │    │              │
+└──────────────┘    └──────────────┘    └──────────────┘
+        │                     │                     │
+        └─────────────────────┼─────────────────────┘
+                              │
+        ┌─────────────────────┼─────────────────────┐
+        │                     │                     │
+        ▼                     ▼                     ▼
+┌──────────────┐    ┌──────────────┐    ┌──────────────┐
+│   Database   │    │   Cache      │    │Message Queue │
+│  (Primary)   │    │  (Redis)     │    │   (Kafka)    │
+└──────────────┘    └──────────────┘    └──────────────┘</div>
+                </div>
+
+                <h3>Microservices Architecture</h3>
+                <p>The system follows a microservices architecture with the following services:</p>
+                <ul>
+                    <li><strong>Order Service</strong> - Core order management</li>
+                    <li><strong>Inventory Service</strong> - Stock management</li>
+                    <li><strong>Payment Service</strong> - Payment processing</li>
+                    <li><strong>Shipping Service</strong> - Fulfillment and delivery</li>
+                    <li><strong>Notification Service</strong> - Email/SMS notifications</li>
+                    <li><strong>User Service</strong> - User management</li>
+                    <li><strong>Product Service</strong> - Product catalog</li>
+                    <li><strong>Search Service</strong> - Order search and analytics</li>
+                </ul>
+
+                <h3>Order Creation Flow</h3>
+                <div class="architecture-diagram">
+                    <div class="diagram">1. User → API Gateway → Order Service
+2. Order Service → Inventory Service (check availability)
+3. Order Service → Payment Service (validate payment method)
+4. Order Service → Create order (DB write)
+5. Order Service → Publish OrderCreated event (Kafka)
+6. Inventory Service → Reserve inventory (on event)
+7. Payment Service → Process payment (on event)
+8. Notification Service → Send confirmation email (on event)</div>
+                </div>
+            </section>
+
+            <section id="components" class="section">
+                <h2>🔧 Key Components</h2>
+                
+                <h3>1. Order Service</h3>
+                <p><strong>Responsibilities:</strong></p>
+                <ul>
+                    <li>Order creation and validation</li>
+                    <li>Order state management</li>
+                    <li>Order history retrieval</li>
+                    <li>Order cancellation and modifications</li>
+                </ul>
+
+                <h3>2. Inventory Service</h3>
+                <p><strong>Responsibilities:</strong></p>
+                <ul>
+                    <li>Real-time inventory checks</li>
+                    <li>Inventory reservation</li>
+                    <li>Stock updates</li>
+                    <li>Multi-warehouse support</li>
+                </ul>
+
+                <h3>3. Payment Service</h3>
+                <p><strong>Responsibilities:</strong></p>
+                <ul>
+                    <li>Payment processing</li>
+                    <li>Payment gateway integration</li>
+                    <li>Refund processing</li>
+                    <li>Payment history</li>
+                </ul>
+
+                <h3>4. Shipping Service</h3>
+                <p><strong>Responsibilities:</strong></p>
+                <ul>
+                    <li>Shipping cost calculation</li>
+                    <li>Carrier integration</li>
+                    <li>Delivery tracking</li>
+                    <li>Address validation</li>
+                </ul>
+            </section>
+
+            <section id="scale" class="section">
+                <h2>⚡ Scalability & Performance</h2>
+                
+                <h3>Scaling Strategies</h3>
+                <ul>
+                    <li><strong>Horizontal Scaling:</strong> Stateless services, auto-scaling groups</li>
+                    <li><strong>Database Scaling:</strong> Read replicas, sharding, partitioning</li>
+                    <li><strong>Caching:</strong> Multi-level caching strategy (L1: In-memory, L2: Redis, L3: CDN)</li>
+                    <li><strong>Load Balancing:</strong> Multi-region load balancing</li>
+                    <li><strong>Async Processing:</strong> Message queues for non-critical operations</li>
+                </ul>
+
+                <h3>Performance Targets</h3>
+                <table>
+                    <tr>
+                        <th>Operation</th>
+                        <th>Target Latency</th>
+                    </tr>
+                    <tr>
+                        <td>Order Creation</td>
+                        <td>&lt; 200ms (p95)</td>
+                    </tr>
+                    <tr>
+                        <td>Order Retrieval</td>
+                        <td>&lt; 100ms (p95)</td>
+                    </tr>
+                    <tr>
+                        <td>Search</td>
+                        <td>&lt; 500ms (p95)</td>
+                    </tr>
+                    <tr>
+                        <td>Availability</td>
+                        <td>99.99% uptime</td>
+                    </tr>
+                </table>
+            </section>
+
+            <section id="tech" class="section">
+                <h2>🛠️ Technology Stack</h2>
+                
+                <h3>Backend</h3>
+                <div class="tech-stack">
+                    <div class="tech-item">
+                        <strong>Languages:</strong> Java, Python, Go
+                    </div>
+                    <div class="tech-item">
+                        <strong>Frameworks:</strong> Spring Boot, FastAPI, Gin
+                    </div>
+                    <div class="tech-item">
+                        <strong>Databases:</strong> PostgreSQL, MongoDB, Redis
+                    </div>
+                    <div class="tech-item">
+                        <strong>Message Queue:</strong> Apache Kafka, RabbitMQ
+                    </div>
+                    <div class="tech-item">
+                        <strong>Search:</strong> Elasticsearch
+                    </div>
+                    <div class="tech-item">
+                        <strong>Monitoring:</strong> Prometheus, Grafana
+                    </div>
+                </div>
+
+                <h3>Infrastructure</h3>
+                <div class="tech-stack">
+                    <div class="tech-item">
+                        <strong>Cloud:</strong> AWS / GCP / Azure
+                    </div>
+                    <div class="tech-item">
+                        <strong>Containerization:</strong> Docker, Kubernetes
+                    </div>
+                    <div class="tech-item">
+                        <strong>Service Mesh:</strong> Istio
+                    </div>
+                    <div class="tech-item">
+                        <strong>API Gateway:</strong> Kong, AWS API Gateway
+                    </div>
+                    <div class="tech-item">
+                        <strong>CDN:</strong> CloudFront, Cloudflare
+                    </div>
+                </div>
+            </section>
+
+            <section id="docs" class="section">
+                <h2>📚 Documentation Files</h2>
+                <p>Click on any document below to view detailed information:</p>
+                
+                <div style="margin-top: 20px;">
+                    <a href="README.md" class="file-link" target="_blank">📄 README.md</a>
+                    <p style="margin-left: 10px; color: #666;">Complete project overview and introduction</p>
+                </div>
+
+                <div style="margin-top: 20px;">
+                    <a href="System_Design.md" class="file-link" target="_blank">🏗️ System_Design.md</a>
+                    <p style="margin-left: 10px; color: #666;">Detailed system architecture, design patterns, and data flows</p>
+                </div>
+
+                <div style="margin-top: 20px;">
+                    <a href="API_Design.md" class="file-link" target="_blank">📡 API_Design.md</a>
+                    <p style="margin-left: 10px; color: #666;">REST API specifications, endpoints, and request/response formats</p>
+                </div>
+
+                <div style="margin-top: 20px;">
+                    <a href="Database_Schema.md" class="file-link" target="_blank">🗄️ Database_Schema.md</a>
+                    <p style="margin-left: 10px; color: #666;">Complete database schemas, indexing, and partitioning strategies</p>
+                </div>
+
+                <div style="margin-top: 20px;">
+                    <a href="Scalability.md" class="file-link" target="_blank">⚡ Scalability.md</a>
+                    <p style="margin-left: 10px; color: #666;">Scaling strategies, performance optimization, and capacity planning</p>
+                </div>
+
+                <div class="highlight-box" style="margin-top: 30px;">
+                    <strong>💡 Tip:</strong> Open the markdown files in your IDE or GitHub to view the full documentation with proper formatting. The HTML files will render nicely in any web browser.
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <script>
+        // Smooth scrolling for navigation links
+        document.querySelectorAll('.nav a').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+    </script>
+</body>
+</html>
+
